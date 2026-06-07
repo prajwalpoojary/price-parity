@@ -1,0 +1,400 @@
+[dotenv@17.3.1] injecting env (2) from .env -- tip: ⚙️  override existing env vars with { override: true }
+[dotenv@17.3.1] injecting env (0) from .env -- tip: ⚡️ secrets for agents: https://dotenvx.com/as2
+[DB] SQLite database ready at /home/abhishek/price-parity/parity.db
+============================================================
+ Price Parity Server  →  http://localhost:3000
+ ScrapingDog API Key  →  ✅ Configured
+============================================================
+
+[API /check] ═══════════════════════════════════════════
+[API /check] ▶ INCOMING REQUEST
+[API /check]   req.body: {
+  "entityUrl": "",
+  "hotelName": "Woodstock Resorts, Coorg",
+  "checkIn": "2026-03-11",
+  "checkOut": "2026-03-12"
+}
+[API /check] ✅ Validation passed
+[API /check]   hotel.name     : "Woodstock Resorts, Coorg"
+[API /check]   hotel.entityUrl : ""
+[API /check]   checkIn        : 2026-03-11
+[API /check]   checkOut       : 2026-03-12
+[API /check] ⏳ Calling runParityCheck()...
+
+[Parity] ═══════════════════════════════════════════════
+[Parity] ▶ RUN PARITY CHECK
+[Parity]   hotel.name     : "Woodstock Resorts, Coorg"
+[Parity]   hotel.entityUrl : ""
+[Parity]   resolved name  : "Woodstock Resorts, Coorg"
+[Parity]   dates          : 2026-03-11 → 2026-03-12
+[Parity] ⏳ Calling scrapingdogScraper.scrapeGooglePrices()...
+
+[ScrapingDog] ══════════════════════════════════════════════════════
+[ScrapingDog] ▶ SCRAPE START
+[ScrapingDog]   Hotel Name : Woodstock Resorts, Coorg
+[ScrapingDog]   Entity URL : (not provided)
+[ScrapingDog]   Dates      : 2026-03-11 → 2026-03-12
+[ScrapingDog]   Query      : "Woodstock Resorts, Coorg"
+[ScrapingDog] ── Request Params Sent to API ──
+[ScrapingDog]   query          : Woodstock%20Resorts%2C%20Coorg
+[ScrapingDog]   check_in_date  : 2026-03-11
+[ScrapingDog]   check_out_date : 2026-03-12
+[ScrapingDog]   api_key        : ***714e
+[ScrapingDog] ⏳ Fetching from ScrapingDog API...
+[ScrapingDog] ✅ API Response: HTTP 200 (1918ms)
+[ScrapingDog] 🔍 No direct hit. Searching ads and properties...
+[ScrapingDog]   Searching 29 candidates...
+[ScrapingDog] ✅ Match Found in Ad: Woodstock Resorts
+[ScrapingDog] [normalizeProviders] Input: 0 prices, 0 ads → 0 total options
+[ScrapingDog] [normalizeProviders] Output: 0 valid providers (after filtering price > 0)
+[ScrapingDog] 💡 Creating synthetic provider from summary result.
+[ScrapingDog]   Price extracted: ₹4886 from source: Expedia.com
+[ScrapingDog] ── Final Result ──
+[ScrapingDog]   Resolved Name : Woodstock Resorts
+[ScrapingDog]   Providers     : 1
+[ScrapingDog]   [0] Expedia.com: ₹4886
+[ScrapingDog] ══════════════════════════════════════════════════════
+
+[Parity] ── Scraper Result ──
+[Parity]   status         : OK
+[Parity]   hotelName      : Woodstock Resorts
+[Parity]   providers count: 1
+[Parity]   provider[0]   : Expedia.com → ₹4886 (sponsored)
+[Parity] ⏳ Calling comparer.analyzeParity() with 1 providers...
+
+[Comparer] ══════════════════════════════════════════════
+[Comparer] ▶ ANALYZE PARITY
+[Comparer]   hotelName  : "Woodstock Resorts"
+[Comparer]   providers  : 1 received
+[Comparer]   total      : 1
+[Comparer]   sponsored  : 1
+[Comparer]   organic    : 0
+[Comparer] ── After de-duplication: 1 unique providers ──
+[Comparer]   [0] Expedia.com: ₹4886
+[Comparer] ── Official Detection ──
+[Comparer]   candidates : 0
+[Comparer] ❌ No official provider matched → OFFICIAL_NOT_LISTED
+[Comparer]   Hotel words checked against provider names:
+[Comparer]   Hotel words (len>3): ["woodstock","resorts"]
+[Comparer]   "Expedia.com" matches: [] (0/2 needed)
+[Comparer] ══════════════════════════════════════════════
+
+[Parity] ── Comparer Result ──
+[Parity]   status             : OFFICIAL_NOT_LISTED
+[Parity]   officialPrice      : ₹N/A
+[Parity]   lowestCompetitor   : N/A → ₹N/A
+[Parity]   difference         : ₹0
+[Parity]   providers returned : 1
+[Parity] ═══════════════════════════════════════════════
+
+[API /check] ── Final Result to Client ──
+[API /check]   status      : OFFICIAL_NOT_LISTED
+[API /check]   hotelName   : Woodstock Resorts
+[API /check]   official    : ₹N/A
+[API /check]   lowest      : N/A → ₹N/A
+[API /check]   providers   : 1
+[API /check] ✅ Saved to job results DB
+[API /check] ✅ Saved to audit history DB
+[API /check] ═══════════════════════════════════════════
+
+
+[API /check] ═══════════════════════════════════════════
+[API /check] ▶ INCOMING REQUEST
+[API /check]   req.body: {
+  "entityUrl": "",
+  "hotelName": "Regenta Place, Cunningham Road, Shivaji Nagar",
+  "checkIn": "2026-03-11",
+  "checkOut": "2026-03-12"
+}
+[API /check] ✅ Validation passed
+[API /check]   hotel.name     : "Regenta Place, Cunningham Road, Shivaji Nagar"
+[API /check]   hotel.entityUrl : ""
+[API /check]   checkIn        : 2026-03-11
+[API /check]   checkOut       : 2026-03-12
+[API /check] ⏳ Calling runParityCheck()...
+
+[Parity] ═══════════════════════════════════════════════
+[Parity] ▶ RUN PARITY CHECK
+[Parity]   hotel.name     : "Regenta Place, Cunningham Road, Shivaji Nagar"
+[Parity]   hotel.entityUrl : ""
+[Parity]   resolved name  : "Regenta Place, Cunningham Road, Shivaji Nagar"
+[Parity]   dates          : 2026-03-11 → 2026-03-12
+[Parity] ⏳ Calling scrapingdogScraper.scrapeGooglePrices()...
+
+[ScrapingDog] ══════════════════════════════════════════════════════
+[ScrapingDog] ▶ SCRAPE START
+[ScrapingDog]   Hotel Name : Regenta Place, Cunningham Road, Shivaji Nagar
+[ScrapingDog]   Entity URL : (not provided)
+[ScrapingDog]   Dates      : 2026-03-11 → 2026-03-12
+[ScrapingDog]   Query      : "Regenta Place, Cunningham Road, Shivaji Nagar"
+[ScrapingDog] ── Request Params Sent to API ──
+[ScrapingDog]   query          : Regenta%20Place%2C%20Cunningham%20Road%2C%20Shivaji%20Nagar
+[ScrapingDog]   check_in_date  : 2026-03-11
+[ScrapingDog]   check_out_date : 2026-03-12
+[ScrapingDog]   api_key        : ***714e
+[ScrapingDog] ⏳ Fetching from ScrapingDog API...
+[ScrapingDog] ✅ API Response: HTTP 200 (1556ms)
+[ScrapingDog] ✅ Found Direct Property Hit: Regenta Place, Cunningham Road Bangalore
+[ScrapingDog] [normalizeProviders] Input: 3 prices, 0 ads → 3 total options
+[ScrapingDog] [normalizeProviders] Sample raw option: {
+  "source": "Hotels.com",
+  "link": "https://www.google.com/travel/clk?pc=AA80Osx_ObLrGq-DaUULFUKKyuyVbb6LN8KCfch7r7ifZeHLMszvHXppmdvH8WbzUDWk8xnQSUDHUrXtHNYedkvq6czPTWDY8CyhSwzP3B3Dyha-XSv_2xR1yionlB6w6QhiaFprw-vgljtSX_RCp9RwwDnxGAGUdKcoit6ANQNMLWDjBdP4JWWIDvHxHjeaOBU&pcurl=https://www.hotels.com/Hotel-Search?selected%3D34035064%26startDate%3D2026-03-11%26endDate%3D2026-03-12%26mdpcid%3DHCOM-US.META.HPA.HOTEL-ORGANIC-desktop.HOTEL%26MDPDTL%3DHTL.34035064.20260311.20260312.DDF.1.CID..AUDID.%26adults%3D2%26children%3D%26mctc%3D10%26mpf%3D7066.60%26mpg%3DINR%26mpl%3DUSD%26mpj%3D336.94%26mpr%3D0.00%26rffrid%3Dsem.hcom.US.156.024.localuniversal.02.desktop-1.kwrd%3DGGMETA.34035064USen-20260311-N-ABW%3D1-camp%3D-aud%3D-N%26rateplanid%3D262149488%26mpm%3D24%26mpn%3D216333145%26mpo%3DHC%26mpp%3D1%26locale%3Den_US%26siteid%3D300000001&s=AD1XQnmZlyUn9Dyc9uMqzzRWO98I&ap=1",
+  "is_offical_website": false,
+  "logo": "https://www.gstatic.com/travel-hotels/branding/f358dd45-ebd1-4af8-988d-d53154b73975.png",
+  "remarks": [],
+  "num_guests": 2,
+  "rate_per_night": {
+    "lowest": "₹6,730",
+    "extracted_lowest": 6730,
+    "before_taxes_fees": "₹7,067",
+    "extracted_before_taxes_fees": 7067
+  },
+  "total_rate": {
+    "lowest": "6730",
+    "extracted_lowest": 6730,
+    "before_taxes_fees": "7067",
+    "extracted_before_taxes_fees": 7067
+  },
+  "rooms": [],
+  "free_cancellation": true,
+  "free_cancellation_until_date": "Mar 10",
+  "free_cancellation_until_time": "2:00 PM"
+}
+[ScrapingDog] [normalizeProviders] [0] Hotels.com: raw="₹7,067" → clean=₹7067 
+[ScrapingDog] [normalizeProviders] [1] Wego: raw="₹6,687" → clean=₹6687 
+[ScrapingDog] [normalizeProviders] [2] Prestigia.com: raw="₹9,252" → clean=₹9252 
+[ScrapingDog] [normalizeProviders] Output: 3 valid providers (after filtering price > 0)
+[ScrapingDog] ── Final Result ──
+[ScrapingDog]   Resolved Name : Regenta Place, Cunningham Road Bangalore
+[ScrapingDog]   Providers     : 3
+[ScrapingDog]   [0] Hotels.com: ₹7067
+[ScrapingDog]   [1] Wego: ₹6687
+[ScrapingDog]   [2] Prestigia.com: ₹9252
+[ScrapingDog] ══════════════════════════════════════════════════════
+
+[Parity] ── Scraper Result ──
+[Parity]   status         : OK
+[Parity]   hotelName      : Regenta Place, Cunningham Road Bangalore
+[Parity]   providers count: 3
+[Parity]   provider[0]   : Hotels.com → ₹7067 
+[Parity]   provider[1]   : Wego → ₹6687 
+[Parity]   provider[2]   : Prestigia.com → ₹9252 
+[Parity] ⏳ Calling comparer.analyzeParity() with 3 providers...
+
+[Comparer] ══════════════════════════════════════════════
+[Comparer] ▶ ANALYZE PARITY
+[Comparer]   hotelName  : "Regenta Place, Cunningham Road Bangalore"
+[Comparer]   providers  : 3 received
+[Comparer]   total      : 3
+[Comparer]   sponsored  : 0
+[Comparer]   organic    : 3
+[Comparer] ── After de-duplication: 3 unique providers ──
+[Comparer]   [0] Hotels.com: ₹7067
+[Comparer]   [1] Wego: ₹6687
+[Comparer]   [2] Prestigia.com: ₹9252
+[Comparer] ── Official Detection ──
+[Comparer]   candidates : 0
+[Comparer] ❌ No official provider matched → OFFICIAL_NOT_LISTED
+[Comparer]   Hotel words checked against provider names:
+[Comparer]   Hotel words (len>3): ["regenta","place,","cunningham","road","bangalore"]
+[Comparer]   "Hotels.com" matches: [] (0/2 needed)
+[Comparer]   "Wego" matches: [] (0/2 needed)
+[Comparer]   "Prestigia.com" matches: [] (0/2 needed)
+[Comparer] ══════════════════════════════════════════════
+
+[Parity] ── Comparer Result ──
+[Parity]   status             : OFFICIAL_NOT_LISTED
+[Parity]   officialPrice      : ₹N/A
+[Parity]   lowestCompetitor   : N/A → ₹N/A
+[Parity]   difference         : ₹0
+[Parity]   providers returned : 3
+[Parity] ═══════════════════════════════════════════════
+
+[API /check] ── Final Result to Client ──
+[API /check]   status      : OFFICIAL_NOT_LISTED
+[API /check]   hotelName   : Regenta Place, Cunningham Road Bangalore
+[API /check]   official    : ₹N/A
+[API /check]   lowest      : N/A → ₹N/A
+[API /check]   providers   : 3
+[API /check] ✅ Saved to job results DB
+[API /check] ✅ Saved to audit history DB
+[API /check] ═══════════════════════════════════════════
+
+
+[API /check] ═══════════════════════════════════════════
+[API /check] ▶ INCOMING REQUEST
+[API /check]   req.body: {
+  "entityUrl": "",
+  "hotelName": "Hotel Southern, New Delhi",
+  "checkIn": "2026-03-24",
+  "checkOut": "2026-03-26"
+}
+[API /check] ✅ Validation passed
+[API /check]   hotel.name     : "Hotel Southern, New Delhi"
+[API /check]   hotel.entityUrl : ""
+[API /check]   checkIn        : 2026-03-24
+[API /check]   checkOut       : 2026-03-26
+[API /check] ⏳ Calling runParityCheck()...
+
+[Parity] ═══════════════════════════════════════════════
+[Parity] ▶ RUN PARITY CHECK
+[Parity]   hotel.name     : "Hotel Southern, New Delhi"
+[Parity]   hotel.entityUrl : ""
+[Parity]   resolved name  : "Hotel Southern, New Delhi"
+[Parity]   dates          : 2026-03-24 → 2026-03-26
+[Parity] ⏳ Calling scrapingdogScraper.scrapeGooglePrices()...
+
+[ScrapingDog] ══════════════════════════════════════════════════════
+[ScrapingDog] ▶ SCRAPE START
+[ScrapingDog]   Hotel Name : Hotel Southern, New Delhi
+[ScrapingDog]   Entity URL : (not provided)
+[ScrapingDog]   Dates      : 2026-03-24 → 2026-03-26
+[ScrapingDog]   Query      : "Hotel Southern, New Delhi"
+[ScrapingDog] ── Request Params Sent to API ──
+[ScrapingDog]   query          : Hotel%20Southern%2C%20New%20Delhi
+[ScrapingDog]   check_in_date  : 2026-03-24
+[ScrapingDog]   check_out_date : 2026-03-26
+[ScrapingDog]   api_key        : ***714e
+[ScrapingDog] ⏳ Fetching from ScrapingDog API...
+[ScrapingDog] ✅ API Response: HTTP 200 (1692ms)
+[ScrapingDog] ✅ Found Direct Property Hit: Hotel Southern, New Delhi
+[ScrapingDog] [normalizeProviders] Input: 17 prices, 0 ads → 17 total options
+[ScrapingDog] [normalizeProviders] Sample raw option: {
+  "source": "Hotel Southern, New Delhi",
+  "link": "https://www.google.com/travel/clk?pc=AA80OswTw6q_19xTmsYNmVw4uXJf8QktxX4Lt9mpZTTuTD4ubSXpJRFUN0UV5ok9wQU8aOl3YrD8QFoffCOYGvtelQg_8or45s2wmU5arJkx2LMtrCDWdjQCFyd5Qd8f5dIcfRiEqBH9tBZ3_35bb40f5dLYnCxSBg-1l3QM41j9c2ZGNKk6QbpdjfO4&pcurl=https://bookings.hotelsouthern.com/?propertyId%3D4537%26checkIn%3D2026-03-24%26checkOut%3D2026-03-26%26packageId%3D187491_10443%26adults%3D2%26source%3Dgoogle_hotel_ads%26bookingSource%3Dcommissions%26VERIFICATION%3Dtrue%26utm_source%3DOrganic%26utm_medium%3DGoogle_Hotel_Ads%26adType%3D0%26utm_campaign%3Dlocaluniversal%26aid%3D&s=AD1XQnl3udWbNzVLrg0Mnbu9SoOk&ap=1",
+  "is_offical_website": true,
+  "logo": "https://www.gstatic.com/travel-hotels/branding/662b0cd1-a391-4093-b60a-998a6f44969e.png",
+  "remarks": [],
+  "num_guests": 2,
+  "rate_per_night": {
+    "lowest": "₹3,314",
+    "extracted_lowest": 3314,
+    "before_taxes_fees": "₹3,480",
+    "extracted_before_taxes_fees": 3480
+  },
+  "total_rate": {
+    "lowest": "6628",
+    "extracted_lowest": 6628,
+    "before_taxes_fees": "6960",
+    "extracted_before_taxes_fees": 6960
+  },
+  "rooms": [],
+  "free_cancellation": false
+}
+[ScrapingDog] [normalizeProviders] [0] Hotel Southern, New Delhi: raw="₹3,480" → clean=₹3480 
+[ScrapingDog] [normalizeProviders] [1] Cleartrip.com: raw="₹2,689" → clean=₹2689 
+[ScrapingDog] [normalizeProviders] [2] Expedia.com: raw="₹3,663" → clean=₹3663 
+[ScrapingDog] [normalizeProviders] [3] Hotels.com: raw="₹3,663" → clean=₹3663 
+[ScrapingDog] [normalizeProviders] [4] Booking.com: raw="₹4,094" → clean=₹4094 
+[ScrapingDog] [normalizeProviders] [5] Agoda: raw="₹4,094" → clean=₹4094 
+[ScrapingDog] [normalizeProviders] [6] Travelocity.com: raw="₹3,663" → clean=₹3663 
+[ScrapingDog] [normalizeProviders] [7] Orbitz.com: raw="₹3,663" → clean=₹3663 
+[ScrapingDog] [normalizeProviders] [8] Vio.com: raw="₹3,650" → clean=₹3650 
+[ScrapingDog] [normalizeProviders] [9] CheapTickets.com: raw="₹3,663" → clean=₹3663 
+[ScrapingDog] [normalizeProviders] [10] eDreams: raw="₹3,686" → clean=₹3686 
+[ScrapingDog] [normalizeProviders] [11] goseek.com: raw="₹3,650" → clean=₹3650 
+[ScrapingDog] [normalizeProviders] [12] My Luxury Hotel: raw="₹4,126" → clean=₹4126 
+[ScrapingDog] [normalizeProviders] [13] HomeToGo: raw="₹4,070" → clean=₹4070 
+[ScrapingDog] [normalizeProviders] [14] Traveloka.com: raw="₹3,685" → clean=₹3685 
+[ScrapingDog] [normalizeProviders] [15] LateRooms.com: raw="₹4,126" → clean=₹4126 
+[ScrapingDog] [normalizeProviders] [16] Reserving: raw="₹4,094" → clean=₹4094 
+[ScrapingDog] [normalizeProviders] Output: 17 valid providers (after filtering price > 0)
+[ScrapingDog] ── Final Result ──
+[ScrapingDog]   Resolved Name : Hotel Southern, New Delhi
+[ScrapingDog]   Providers     : 17
+[ScrapingDog]   [0] Hotel Southern, New Delhi: ₹3480
+[ScrapingDog]   [1] Cleartrip.com: ₹2689
+[ScrapingDog]   [2] Expedia.com: ₹3663
+[ScrapingDog]   [3] Hotels.com: ₹3663
+[ScrapingDog]   [4] Booking.com: ₹4094
+[ScrapingDog]   [5] Agoda: ₹4094
+[ScrapingDog]   [6] Travelocity.com: ₹3663
+[ScrapingDog]   [7] Orbitz.com: ₹3663
+[ScrapingDog]   [8] Vio.com: ₹3650
+[ScrapingDog]   [9] CheapTickets.com: ₹3663
+[ScrapingDog]   [10] eDreams: ₹3686
+[ScrapingDog]   [11] goseek.com: ₹3650
+[ScrapingDog]   [12] My Luxury Hotel: ₹4126
+[ScrapingDog]   [13] HomeToGo: ₹4070
+[ScrapingDog]   [14] Traveloka.com: ₹3685
+[ScrapingDog]   [15] LateRooms.com: ₹4126
+[ScrapingDog]   [16] Reserving: ₹4094
+[ScrapingDog] ══════════════════════════════════════════════════════
+
+[Parity] ── Scraper Result ──
+[Parity]   status         : OK
+[Parity]   hotelName      : Hotel Southern, New Delhi
+[Parity]   providers count: 17
+[Parity]   provider[0]   : Hotel Southern, New Delhi → ₹3480 
+[Parity]   provider[1]   : Cleartrip.com → ₹2689 
+[Parity]   provider[2]   : Expedia.com → ₹3663 
+[Parity]   provider[3]   : Hotels.com → ₹3663 
+[Parity]   provider[4]   : Booking.com → ₹4094 
+[Parity]   provider[5]   : Agoda → ₹4094 
+[Parity]   provider[6]   : Travelocity.com → ₹3663 
+[Parity]   provider[7]   : Orbitz.com → ₹3663 
+[Parity]   provider[8]   : Vio.com → ₹3650 
+[Parity]   provider[9]   : CheapTickets.com → ₹3663 
+[Parity]   provider[10]   : eDreams → ₹3686 
+[Parity]   provider[11]   : goseek.com → ₹3650 
+[Parity]   provider[12]   : My Luxury Hotel → ₹4126 
+[Parity]   provider[13]   : HomeToGo → ₹4070 
+[Parity]   provider[14]   : Traveloka.com → ₹3685 
+[Parity]   provider[15]   : LateRooms.com → ₹4126 
+[Parity]   provider[16]   : Reserving → ₹4094 
+[Parity] ⏳ Calling comparer.analyzeParity() with 17 providers...
+
+[Comparer] ══════════════════════════════════════════════
+[Comparer] ▶ ANALYZE PARITY
+[Comparer]   hotelName  : "Hotel Southern, New Delhi"
+[Comparer]   providers  : 17 received
+[Comparer]   total      : 17
+[Comparer]   sponsored  : 0
+[Comparer]   organic    : 17
+[Comparer] ── After de-duplication: 17 unique providers ──
+[Comparer]   [0] Hotel Southern, New Delhi: ₹3480
+[Comparer]   [1] Cleartrip.com: ₹2689
+[Comparer]   [2] Expedia.com: ₹3663
+[Comparer]   [3] Hotels.com: ₹3663
+[Comparer]   [4] Booking.com: ₹4094
+[Comparer]   [5] Agoda: ₹4094
+[Comparer]   [6] Travelocity.com: ₹3663
+[Comparer]   [7] Orbitz.com: ₹3663
+[Comparer]   [8] Vio.com: ₹3650
+[Comparer]   [9] CheapTickets.com: ₹3663
+[Comparer]   [10] eDreams: ₹3686
+[Comparer]   [11] goseek.com: ₹3650
+[Comparer]   [12] My Luxury Hotel: ₹4126
+[Comparer]   [13] HomeToGo: ₹4070
+[Comparer]   [14] Traveloka.com: ₹3685
+[Comparer]   [15] LateRooms.com: ₹4126
+[Comparer]   [16] Reserving: ₹4094
+[Comparer] ── Official Detection ──
+[Comparer]   candidates : 1
+[Comparer]   candidate[0]: "Hotel Southern, New Delhi" ₹3480
+[Comparer]   ✅ Official: "Hotel Southern, New Delhi" → ₹3480
+[Comparer] ── Decision ──
+[Comparer]   Official       : "Hotel Southern, New Delhi" ₹3480
+[Comparer]   Lowest OTA     : "Cleartrip.com" ₹2689
+[Comparer]   Difference     : ₹791
+[Comparer]   Status         : PARITY_BREACH
+[Comparer] ══════════════════════════════════════════════
+
+[Parity] ── Comparer Result ──
+[Parity]   status             : PARITY_BREACH
+[Parity]   officialPrice      : ₹3480
+[Parity]   lowestCompetitor   : Cleartrip.com → ₹2689
+[Parity]   difference         : ₹791
+[Parity]   providers returned : 17
+[Parity] ═══════════════════════════════════════════════
+
+[API /check] ── Final Result to Client ──
+[API /check]   status      : PARITY_BREACH
+[API /check]   hotelName   : Hotel Southern, New Delhi
+[API /check]   official    : ₹3480
+[API /check]   lowest      : Cleartrip.com → ₹2689
+[API /check]   providers   : 17
+[API /check] ✅ Saved to job results DB
+[API /check] ✅ Saved to audit history DB
+[API /check] ═══════════════════════════════════════════
+

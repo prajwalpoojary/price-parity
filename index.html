@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Price Parity Dashboard | Smart Revenue</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dom-to-image/2.6.0/dom-to-image.min.js"></script>
+    <style>
+        :root {
+            --bg-primary: #050505;
+            --bg-secondary: #0a0a0a;
+            --text-primary: #e2e8f0;
+            /* slate-200 */
+            --text-secondary: #94a3b8;
+            /* slate-400 */
+            --accent-white: #f8fafc;
+            /* slate-50 */
+            --border-subtle: rgba(255, 255, 255, 0.05);
+            --border-medium: rgba(255, 255, 255, 0.1);
+            --glass-bg: rgba(10, 10, 10, 0.7);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at top, #1a1a1a, var(--bg-primary));
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        .glass {
+            background: rgba(10, 10, 10, 0.7);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .header-font {
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, var(--accent-white) 30%, #a1a1aa 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 9999px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .status-breach {
+            background: rgba(255, 59, 108, 0.15);
+            color: #ff3b6c;
+            border: 1px solid rgba(255, 59, 108, 0.3);
+        }
+
+        .status-ok {
+            background: rgba(52, 211, 153, 0.1);
+            color: #34d399;
+            border: 1px solid rgba(52, 211, 153, 0.2);
+        }
+
+        .status-warn {
+            background: rgba(251, 191, 36, 0.1);
+            color: #fbbf24;
+            border: 1px solid rgba(251, 191, 36, 0.2);
+        }
+
+        /* Multi-Hotel UI Styles */
+        .mode-toggle {
+            display: flex;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 4px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            width: fit-content;
+        }
+
+        .mode-btn {
+            padding: 6px 16px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .mode-btn.active {
+            background: var(--text-primary);
+            color: #000000;
+            box-shadow: 0 4px 20px rgba(255, 255, 255, 0.05);
+        }
+
+        .mode-btn:not(.active):hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        #multiInputContainer {
+            display: none;
+        }
+
+        .hotel-pill {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 0.7rem;
+            margin: 2px;
+        }
+
+        .pagination-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .page-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            transition: all 0.2s;
+        }
+
+        .page-btn:not(:disabled):hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .page-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-medium);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .loading-shimmer {
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: -200% 0;
+            }
+
+            100% {
+                background-position: 200% 0;
+            }
+        }
+    </style>
+</head>
+
+<body class="p-4 md:p-8">
+    <div class="max-w-7xl mx-auto space-y-8">
+
+        <!-- Header -->
+        <header class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+                <h1 class="header-font text-3xl font-bold gradient-text tracking-tight">Price Parity Arena</h1>
+                <p class="text-slate-400 text-sm mt-1">Real-time intelligence from the Google Battlefield</p>
+            </div>
+            <div class="flex items-center gap-3">
+                <div id="connectionStatus"
+                    class="flex items-center gap-2 text-xs font-medium text-emerald-400 glass px-3 py-1.5 rounded-lg border-emerald-500/20">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    Systems Operational
+                </div>
+            </div>
+        </header>
+
+        <!-- Search Bar (Quick Check) -->
+        <section class="glass p-6 rounded-2xl shadow-2xl space-y-6">
+            <div class="flex items-center justify-between">
+                <div class="mode-toggle">
+                    <div id="singleModeBtn" class="mode-btn active" onclick="switchMode('single')">Single Hotel</div>
+                    <div id="multiModeBtn" class="mode-btn" onclick="switchMode('multi')">Multiple Hotels</div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div class="md:col-span-2 relative">
+                    <div id="singleInputContainer" class="space-y-3">
+                        <div>
+                            <label
+                                class="block text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-2">Google
+                                Hotel Link <span class="text-zinc-600">(optional)</span></label>
+                            <input id="entityUrlInput" type="url"
+                                placeholder="https://www.google.com/travel/hotels/entity/.../overview"
+                                class="w-full bg-black/40 border border-zinc-800/50 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-white/10 transition-all text-slate-200 placeholder:text-zinc-600">
+                            <p id="entityUrlError" class="hidden text-rose-400 text-[10px] mt-1">URL must contain
+                                /travel/hotels/entity/</p>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-2">Hotel
+                                Name <span class="text-rose-400 font-bold">*</span></label>
+                            <input id="hotelInput" type="text" placeholder="e.g. Pride Hotel Chennai"
+                                class="w-full bg-black/40 border border-zinc-800/50 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-white/10 transition-all text-slate-200 placeholder:text-zinc-600">
+                        </div>
+                    </div>
+                    <div id="multiInputContainer" class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider">Paste
+                                Hotels (Format: entity_url | hotel_name)</label>
+                            <button onclick="document.getElementById('csvInput').click()"
+                                class="text-[10px] bg-sky-500/10 hover:bg-sky-500/20 text-sky-400 px-2 py-1.5 rounded border border-sky-500/30 flex items-center gap-1 transition-all">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" fill="none" viewBox="0 0 24 24"
+                                    stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                                </svg>
+                                Upload CSV
+                            </button>
+                            <input type="file" id="csvInput" class="hidden" accept=".csv"
+                                onchange="handleCsvUpload(event)">
+                        </div>
+                        <textarea id="multiHotelInput"
+                            placeholder="https://www.google.com/travel/hotels/entity/CgoI.../overview | Hotel Blue Lagoon&#10;https://www.google.com/travel/hotels/entity/CgsI.../overview | Ocean View Resort"
+                            class="w-full bg-black/40 border border-zinc-800 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-white/10 transition-all text-slate-200 h-32 leading-relaxed placeholder:text-zinc-600 text-xs"></textarea>
+
+                        <!-- Confirmation Step -->
+                        <div id="hotelPreview" class="hidden p-4 bg-zinc-900/80 rounded-xl border border-white/10">
+                            <h4 class="text-[10px] font-bold text-zinc-400 uppercase mb-2">Hotels Detected</h4>
+                            <div id="previewList" class="text-xs space-y-1 mb-4 text-zinc-300 max-h-32 overflow-y-auto">
+                            </div>
+                            <div class="flex gap-2">
+                                <button id="confirmListBtn" onclick="confirmList()"
+                                    class="bg-slate-200/10 hover:bg-slate-200/20 text-slate-200 text-[10px] font-bold py-1.5 px-3 rounded-lg border border-slate-200/20 transition-all">Confirm
+                                    List</button>
+                                <button id="editListBtn" onclick="editList()"
+                                    class="bg-zinc-800 hover:bg-zinc-700 text-zinc-400 text-[10px] font-bold py-1.5 px-3 rounded-lg border border-zinc-700 transition-all">Edit
+                                    List</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <label
+                        class="block text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-2">Check-In</label>
+                    <input id="checkInInput" type="date"
+                        class="w-full bg-black/40 border border-zinc-800 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-white/10 transition-all text-slate-200">
+                </div>
+                <div>
+                    <label
+                        class="block text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-2">Check-Out</label>
+                    <input id="checkOutInput" type="date"
+                        class="w-full bg-black/40 border border-zinc-800 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-white/10 transition-all text-slate-200">
+                </div>
+            </div>
+            <div class="mt-6 flex justify-end">
+                <button id="checkButton" onclick="performCheck()"
+                    class="bg-slate-200 hover:bg-slate-300 text-black font-bold px-8 py-3 rounded-xl transition-all shadow-xl shadow-white/5 flex items-center gap-2 group">
+                    <span>Initiate Check</span>
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                        class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                    </svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- Results Section (Dynamic) -->
+        <section id="resultsSection" class="hidden animate-in fade-in duration-500 space-y-6">
+            <!-- Progress Bar -->
+            <div id="jobProgressContainer" class="hidden glass p-4 rounded-xl border-white/10 space-y-3">
+                <div
+                    class="flex items-center justify-between text-[10px] font-bold uppercase tracking-widest text-zinc-400">
+                    <span id="jobStatusLabel">Processing Batch...</span>
+                    <span id="jobProgressPercent">0%</span>
+                </div>
+                <div class="w-full bg-black/40 h-1.5 rounded-full overflow-hidden">
+                    <div id="jobProgressBar"
+                        class="bg-slate-300 h-full w-0 transition-all duration-1000 shadow-[0_0_10px_rgba(255,255,255,0.2)]">
+                    </div>
+                </div>
+                <div class="flex justify-between text-[10px] text-zinc-600 font-bold uppercase">
+                    <span>Hotels: <span id="jobProgressCount" class="text-slate-200">0/0</span></span>
+                    <span id="jobEstimatedTime" class="hidden">Est. time remaining: 2m</span>
+                </div>
+            </div>
+
+            <div id="resultsOutput">
+                <!-- Pagination & Actions -->
+                <div id="paginationBar" class="hidden pagination-bar">
+                    <button onclick="prevPage()" id="prevBtn" class="page-btn">← Previous</button>
+                    <div class="text-xs font-bold text-slate-400">
+                        Hotel <span id="currentPageNum" class="text-sky-400">1</span> of <span
+                            id="totalPageNum">1</span>
+                    </div>
+                    <div class="flex gap-2">
+                        <button id="exportCsvBtn" onclick="exportResults()"
+                            class="page-btn border-emerald-500/30 text-emerald-400 flex items-center gap-1">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                            </svg>
+                            Export
+                        </button>
+                        <button onclick="nextPage()" id="nextBtn" class="page-btn">Next →</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Status Card -->
+                    <div class="glass p-6 rounded-2xl flex flex-col items-center justify-center text-center space-y-3">
+                        <div id="resStatusBadge" class="status-badge">PARITY_OK</div>
+                        <div id="resHotelName" class="header-font text-xl font-semibold">Pride Hotel Chennai</div>
+                        <div class="text-xs text-slate-500" id="resDates">March 26 – March 29, 2026</div>
+                    </div>
+                    <!-- Price Comparison Card -->
+                    <div class="glass p-6 rounded-2xl flex justify-between items-center">
+                        <div class="space-y-1">
+                            <p class="text-xs font-bold text-slate-500 uppercase">Official Price</p>
+                            <p id="resOfficialPrice" class="text-3xl font-bold text-slate-100">₹4,409</p>
+                        </div>
+                        <div class="h-10 w-[1px] bg-slate-700"></div>
+                        <div class="space-y-1 text-right">
+                            <p class="text-xs font-bold text-slate-500 uppercase">Lowest Competitor</p>
+                            <p id="resCompetitorPrice" class="text-3xl font-bold text-sky-400">₹3,721</p>
+                        </div>
+                    </div>
+                    <!-- Leakage Card -->
+                    <div id="leakageCard"
+                        class="glass p-6 rounded-2xl flex flex-col justify-center space-y-1 bg-rose-500/5 border-rose-500/20">
+                        <p class="text-xs font-bold text-rose-400 uppercase">Potential Leakage</p>
+                        <p id="resDifference" class="text-3xl font-bold text-rose-500">₹688</p>
+                        <p id="resCompetitorName" class="text-xs text-rose-300/60 mt-1 uppercase tracking-tighter">via
+                            Agoda
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Provider Table -->
+                <div class="glass rounded-2xl overflow-hidden">
+                    <table class="w-full text-left text-sm">
+                        <thead
+                            class="bg-slate-800/50 border-b border-slate-700 text-slate-400 uppercase text-[10px] font-bold tracking-widest">
+                            <tr>
+                                <th class="px-6 py-4">Booking Provider</th>
+                                <th class="px-6 py-4 text-right">Rate Displayed</th>
+                                <th class="px-6 py-4 text-center">Parity Check</th>
+                            </tr>
+                        </thead>
+                        <tbody id="providerTableBody" class="divide-y divide-slate-700/50">
+                            <!-- Rows injected here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Audit Report Table (The Big QC Table) -->
+        <section class="space-y-4">
+            <div class="flex items-center justify-between">
+                <h2 class="header-font text-xl font-bold flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-sky-400" viewBox="0 0 20 20"
+                        fill="currentColor">
+                        <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" />
+                        <path fill-rule="evenodd"
+                            d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z"
+                            clip-rule="evenodd" />
+                    </svg>
+                    Comparative Audit Report
+                </h2>
+                <div class="flex items-center gap-4">
+                    <button onclick="downloadAuditCSV()"
+                        class="text-[10px] uppercase font-bold text-emerald-400 hover:text-emerald-300 transition-colors flex items-center gap-1">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                        </svg>
+                        Download CSV
+                    </button>
+                    <button onclick="clearAuditHistory()"
+                        class="text-[10px] uppercase font-bold text-rose-400 hover:text-rose-300 transition-colors">Clear
+                        History</button>
+                    <div id="lastUpdateText"
+                        class="text-[10px] uppercase font-bold text-slate-500 px-3 py-1 glass rounded-md border-slate-700/50">
+                        Last Update: Mar 04, 2026</div>
+                </div>
+            </div>
+
+            <div class="glass rounded-2xl overflow-hidden overflow-x-auto border-slate-700/50">
+                <table class="w-full text-left text-[11px] whitespace-nowrap">
+                    <thead
+                        class="bg-slate-800/80 text-slate-400 font-bold uppercase tracking-wider border-b border-slate-700">
+                        <tr id="auditTableHead">
+                            <!-- Dynamic headers -->
+                        </tr>
+                    </thead>
+                    <tbody id="auditTableBody" class="divide-y divide-slate-800">
+                        <!-- Dynamic rows injected here -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        // --- State Management ---
+        let currentMode = 'single';
+        let hotelList = [];
+        let resultsHistory = [];
+        let currentPageIdx = 0;
+        let listConfirmed = false;
+
+        // Set default dates
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        const dayAfter = new Date();
+        dayAfter.setDate(dayAfter.getDate() + 2);
+
+        document.getElementById('checkInInput').value = tomorrow.toISOString().split('T')[0];
+        document.getElementById('checkOutInput').value = dayAfter.toISOString().split('T')[0];
+        document.getElementById('lastUpdateText').textContent = `Last Update: ${new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })}`;
+
+        // --- Mode Switching ---
+        function switchMode(mode) {
+            currentMode = mode;
+            listConfirmed = false;
+            document.getElementById('singleModeBtn').classList.toggle('active', mode === 'single');
+            document.getElementById('multiModeBtn').classList.toggle('active', mode === 'multi');
+            document.getElementById('singleInputContainer').style.display = mode === 'single' ? 'block' : 'none';
+            document.getElementById('multiInputContainer').style.display = mode === 'multi' ? 'block' : 'none';
+            document.getElementById('multiHotelInput').disabled = false;
+
+            if (mode === 'single') {
+                document.getElementById('hotelPreview').classList.add('hidden');
+            } else {
+                parseHotels();
+            }
+        }
+
+        // --- Multi-Hotel Confirmation ---
+        function confirmList() {
+            if (hotelList.length === 0) return;
+            listConfirmed = true;
+            document.getElementById('multiHotelInput').disabled = true;
+            document.getElementById('confirmListBtn').innerHTML = '✓ List Confirmed';
+            document.getElementById('confirmListBtn').classList.replace('bg-slate-200/10', 'bg-emerald-600/40');
+            document.getElementById('confirmListBtn').classList.add('text-emerald-400');
+        }
+
+        function editList() {
+            listConfirmed = false;
+            document.getElementById('multiHotelInput').disabled = false;
+            document.getElementById('multiHotelInput').focus();
+            document.getElementById('confirmListBtn').innerHTML = 'Confirm List';
+            document.getElementById('confirmListBtn').classList.replace('bg-emerald-600/40', 'bg-slate-200/10');
+            document.getElementById('confirmListBtn').classList.remove('text-emerald-400');
+        }
+
+        async function clearAuditHistory() {
+            if (confirm('Are you sure you want to clear the audit history from the backend?')) {
+                const response = await fetch('/api/history', { method: 'DELETE' });
+                if (response.ok) {
+                    renderAuditTable();
+                }
+            }
+        }
+
+        function handleCsvUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const text = e.target.result;
+                const lines = text.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
+                // CSV format: entityUrl, hotelName (or just entityUrl)
+                const hotels = lines
+                    .filter(l => l.toLowerCase() !== 'entityurl' && l.toLowerCase() !== 'entity_url,hotel_name')
+                    .map(l => {
+                        const parts = l.split(',').map(p => p.replace(/^"|"$/g, '').trim());
+                        const entityUrl = parts[0] || '';
+                        const name = parts[1] || '';
+                        // Allow if it has a URL OR a name
+                        if (entityUrl.includes('/travel/hotels/entity/') || name) {
+                            return entityUrl ? `${entityUrl} | ${name}`.trim() : ` | ${name}`.trim();
+                        }
+                        return '';
+                    })
+                    .filter(h => h.length > 0);
+
+                document.getElementById('multiHotelInput').value = hotels.join('\n');
+                parseHotels(); // Trigger preview
+                switchMode('multi');
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        // --- Multi-Hotel Parsing ---
+        const multiInput = document.getElementById('multiHotelInput');
+        multiInput.addEventListener('input', parseHotels);
+
+        // Validate entity URL
+        function isValidEntityUrl(url) {
+            return typeof url === 'string' && url.includes('/travel/hotels/entity/');
+        }
+
+        function parseHotels() {
+            const raw = multiInput.value;
+            // Format: entityUrl | hotelName (name is optional)
+            hotelList = raw.split('\n')
+                .map(line => {
+                    if (!line.trim()) return null;
+                    const parts = line.split('|').map(p => p.trim());
+                    // Format A: URL | Name
+                    // Format B: Name Only
+                    let entityUrl = '';
+                    let name = '';
+
+                    if (line.includes('|')) {
+                        entityUrl = parts[0] || '';
+                        name = parts[1] || '';
+                    } else {
+                        // If it looks like a URL, treat it as such
+                        if (line.includes('/travel/hotels/entity/')) {
+                            entityUrl = line.trim();
+                        } else {
+                            name = line.trim();
+                        }
+                    }
+
+                    if (!entityUrl && !name) return null;
+                    return { entityUrl, name };
+                })
+                .filter(h => h !== null);
+
+            const preview = document.getElementById('hotelPreview');
+            const listContainer = document.getElementById('previewList');
+
+            if (hotelList.length > 0) {
+                preview.classList.remove('hidden');
+                listContainer.innerHTML = hotelList.map((h, i) => `<div class="flex gap-2"><span class="text-zinc-500">${i + 1}.</span> <span class="text-slate-200">${h.name || 'Unnamed'}</span> <span class="text-zinc-600 text-[9px] truncate max-w-xs">${h.entityUrl.substring(0, 60)}...</span></div>`).join('');
+            } else {
+                preview.classList.add('hidden');
+            }
+        }
+
+        // --- Core Execution ---
+        async function performCheck() {
+            const checkIn = document.getElementById('checkInInput').value;
+            const checkOut = document.getElementById('checkOutInput').value;
+            const btn = document.getElementById('checkButton');
+            const resultsSection = document.getElementById('resultsSection');
+            const progressContainer = document.getElementById('jobProgressContainer');
+
+            if (currentMode === 'multi' && !listConfirmed) {
+                alert('Please confirm the hotel list before initiating.');
+                return;
+            }
+
+            if (currentMode === 'single') {
+                const entityUrl = document.getElementById('entityUrlInput').value.trim();
+                const hotelName = document.getElementById('hotelInput').value.trim();
+                const errorEl = document.getElementById('entityUrlError');
+
+                console.log(`%c[Frontend] ▶ SINGLE HOTEL CHECK`, 'color: #38bdf8; font-weight: bold');
+                console.log(`[Frontend]   hotelName  : "${hotelName}"`);
+                console.log(`[Frontend]   entityUrl  : "${entityUrl}"`);
+                console.log(`[Frontend]   checkIn    : ${checkIn}`);
+                console.log(`[Frontend]   checkOut   : ${checkOut}`);
+
+                if (!entityUrl && !hotelName) {
+                    console.warn(`[Frontend] ❌ Validation failed: no input`);
+                    errorEl.textContent = "Either a link or a hotel name is required.";
+                    errorEl.classList.remove('hidden');
+                    return;
+                }
+
+                if (entityUrl && !isValidEntityUrl(entityUrl)) {
+                    console.warn(`[Frontend] ❌ Validation failed: invalid URL`);
+                    errorEl.textContent = "URL must contain /travel/hotels/entity/";
+                    errorEl.classList.remove('hidden');
+                    return;
+                }
+                errorEl.classList.add('hidden');
+
+                // Reset UI
+                resultsHistory = [];
+                currentPageIdx = 0;
+                resultsSection.classList.remove('hidden');
+                // Clear only the results output, not the entire section
+                // (destroying the section wipes #resultsOutput, causing null ref in renderResults)
+                const outputEl = document.getElementById('resultsOutput');
+                if (outputEl) outputEl.innerHTML = '';
+                progressContainer.classList.add('hidden');
+
+                btn.disabled = true;
+                btn.innerHTML = `<span>Checking...</span>`;
+                progressContainer.classList.add('hidden');
+
+                const requestBody = { entityUrl, hotelName, checkIn, checkOut };
+                console.log(`[Frontend] ⏳ Sending POST /check`, requestBody);
+                const startTime = performance.now();
+
+                try {
+                    const response = await fetch('/check', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(requestBody)
+                    });
+                    const elapsed = Math.round(performance.now() - startTime);
+
+                    console.log(`[Frontend] ✅ Response received (HTTP ${response.status}, ${elapsed}ms)`);
+
+                    const data = await response.json();
+
+                    console.log(`%c[Frontend] ── Server Response Data ──`, 'color: #38bdf8; font-weight: bold');
+                    console.log(`[Frontend]   status       : ${data.status}`);
+                    console.log(`[Frontend]   hotelName    : ${data.hotelName}`);
+                    console.log(`[Frontend]   officialPrice: ₹${data.officialPrice || 'N/A'}`);
+                    console.log(`[Frontend]   lowestComp   : ${data.lowestCompetitorName || 'N/A'} → ₹${data.lowestCompetitorPrice || 'N/A'}`);
+                    console.log(`[Frontend]   difference   : ₹${data.difference || 'N/A'}`);
+                    console.log(`[Frontend]   providers    : ${data.providers ? data.providers.length : 0}`);
+                    if (data.providers && data.providers.length > 0) {
+                        data.providers.forEach((p, i) => {
+                            console.log(`[Frontend]   [${i}] ${p.name}: ₹${p.price}`);
+                        });
+                    }
+                    if (data.error) console.warn(`[Frontend]   error: ${data.error}`);
+
+                    resultsHistory = [data];
+                    console.log(`[Frontend] 🎨 Calling renderResults()...`);
+                    renderResults(data);
+                    updatePagination();
+                } catch (err) {
+                    console.error(`[Frontend] ❌ FETCH ERROR:`, err);
+                    renderResults({ hotelName: hotelName || entityUrl, status: 'ERROR', error: err.message, checkIn, checkOut });
+                }
+                btn.disabled = false;
+                btn.innerHTML = `<span>Initiate Check</span>`;
+                renderAuditTable();
+                return;
+            }
+
+            // Validate multi-hotel list
+            if (hotelList.length === 0) {
+                alert('Please enter at least one valid hotel entity URL.');
+                return;
+            }
+
+            // Reset UI
+            resultsHistory = [];
+            currentPageIdx = 0;
+            resultsSection.classList.remove('hidden');
+            document.getElementById('resultsOutput').innerHTML = '';
+            btn.disabled = true;
+            btn.innerHTML = `<span>Preparing...</span>`;
+
+            // Case B: Batch Job (Background Queue)
+            progressContainer.classList.remove('hidden');
+            try {
+                const response = await fetch('/api/jobs', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ hotels: hotelList, checkIn, checkOut })
+                });
+
+                const jobInfo = await response.json();
+                if (!response.ok) throw new Error(jobInfo.error || 'Failed to create job');
+
+                const jobId = jobInfo.jobId;
+                resultsSection.dataset.activeJobId = jobId;
+                pollJobStatus(jobId);
+
+            } catch (err) {
+                alert(`Error: ${err.message}`);
+                btn.disabled = false;
+                btn.innerHTML = `<span>Initiate Check</span>`;
+            }
+        }
+
+        let jobPollInterval = null;
+        async function pollJobStatus(jobId) {
+            const btn = document.getElementById('checkButton');
+            const pBar = document.getElementById('jobProgressBar');
+            const pPercent = document.getElementById('jobProgressPercent');
+            const pCount = document.getElementById('jobProgressCount');
+            const statusLabel = document.getElementById('jobStatusLabel');
+            let lastSeenCount = 0;
+
+            if (jobPollInterval) clearInterval(jobPollInterval);
+
+            jobPollInterval = setInterval(async () => {
+                try {
+                    const res = await fetch(`/api/jobs/${jobId}`);
+                    const job = await res.json();
+
+                    if (!res.ok) throw new Error('Poll failed');
+
+                    // Update UI Progress
+                    const total = job.total;
+                    const processed = job.completed + job.failed;
+                    const percent = Math.floor((processed / total) * 100);
+
+                    pBar.style.width = `${percent}%`;
+                    pPercent.textContent = `${percent}%`;
+                    pCount.textContent = `${processed}/${total}`;
+                    statusLabel.textContent = job.status === 'COMPLETED' ? 'Batch Completed' : `Processing: ${job.status}`;
+
+                    // Fetch and stream results if new ones are available
+                    if (processed > lastSeenCount) {
+                        try {
+                            const resResults = await fetch(`/api/jobs/${jobId}/results`);
+                            const data = await resResults.json();
+
+                            // Map results to history format
+                            const allResults = data.results.map(r => ({
+                                hotelName: r.hotel_name,
+                                checkIn: r.check_in,
+                                checkOut: r.check_out,
+                                status: r.status,
+                                officialPrice: r.official_price,
+                                lowestCompetitorPrice: r.lowest_price,
+                                lowestCompetitorName: r.lowest_provider,
+                                difference: r.difference,
+                                providers: JSON.parse(r.providers_json || '[]'),
+                                timestamp: r.scraped_at
+                            }));
+
+                            // Append only new results
+                            const newResults = allResults.slice(lastSeenCount);
+                            resultsHistory.push(...newResults);
+
+                            // If this is the first batch of results, render the very first one
+                            if (lastSeenCount === 0 && resultsHistory.length > 0) {
+                                currentPageIdx = 0;
+                                renderResults(resultsHistory[0]);
+                            }
+
+                            updatePagination();
+                            lastSeenCount = processed;
+                            renderAuditTable(); // Refresh historical table live
+                        } catch (resErr) {
+                            console.error('Error fetching incremental results:', resErr);
+                        }
+                    }
+
+                    if (job.status === 'COMPLETED') {
+                        clearInterval(jobPollInterval);
+                        btn.disabled = false;
+                        btn.innerHTML = `<span>Initiate Scrape</span>`;
+                    }
+                } catch (err) {
+                    console.error('Job polling error:', err);
+                    clearInterval(jobPollInterval);
+                }
+            }, 2000);
+        }
+
+        async function exportResults() {
+            const jobId = document.getElementById('resultsSection').dataset.activeJobId;
+            if (!jobId) {
+                alert('No active job to export.');
+                return;
+            }
+            window.location.href = `/api/reports/export/${jobId}`;
+        }
+
+        async function exportAsSvg() {
+            const node = document.getElementById('parityCaptureArea');
+            if (!node) return;
+
+            // Generate SVG using dom-to-image
+            domtoimage.toPng(node, {
+                bgcolor: '#050505',
+                width: node.scrollWidth,
+                height: node.scrollHeight
+            })
+                .then(function (dataUrl) {
+                    const link = document.createElement('a');
+                    link.download = `parity-report-${new Date().getTime()}.png`;
+                    link.href = dataUrl;
+                    link.click();
+                })
+                .catch(function (error) {
+                    console.error('Error generating image:', error);
+                    alert('Could not generate report image. Please try again.');
+                });
+        }
+
+        // --- Pagination Logic ---
+        function updatePagination() {
+            const bar = document.getElementById('paginationBar');
+            if (resultsHistory.length > 1) {
+                bar.classList.remove('hidden');
+                document.getElementById('currentPageNum').textContent = currentPageIdx + 1;
+                document.getElementById('totalPageNum').textContent = resultsHistory.length;
+                document.getElementById('prevBtn').disabled = currentPageIdx === 0;
+                document.getElementById('nextBtn').disabled = currentPageIdx === resultsHistory.length - 1;
+            } else {
+                bar.classList.add('hidden');
+            }
+        }
+
+        function prevPage() {
+            if (currentPageIdx > 0) {
+                currentPageIdx--;
+                renderResults(resultsHistory[currentPageIdx]);
+                updatePagination();
+            }
+        }
+
+        function nextPage() {
+            if (currentPageIdx < resultsHistory.length - 1) {
+                currentPageIdx++;
+                renderResults(resultsHistory[currentPageIdx]);
+                updatePagination();
+            }
+        }
+
+        // --- Unified Error Message System ---
+        const STATUS_MESSAGES = {
+            CONFIG_ERROR: {
+                title: 'Configuration Required',
+                message: 'The system is not configured to fetch pricing data. Please contact the administrator to set up the data provider.',
+                icon: '⚙️',
+                iconColor: 'text-amber-400',
+                bgColor: 'bg-amber-500/5',
+                borderColor: 'border-amber-500/20',
+                action: 'Check server configuration'
+            },
+            INVALID_URL: {
+                title: 'Invalid Hotel Link',
+                message: 'The Google Hotel link provided is not in the expected format. Please use a valid link from Google Hotels (containing /travel/hotels/entity/).',
+                icon: '🔗',
+                iconColor: 'text-rose-400',
+                bgColor: 'bg-rose-500/5',
+                borderColor: 'border-rose-500/20',
+                action: 'Verify the Google Hotel link'
+            },
+            API_ERROR: {
+                title: 'Data Fetch Failed',
+                message: 'The pricing data could not be retrieved at this time. The data provider may be temporarily unavailable. Please try again in a few minutes.',
+                icon: '🌐',
+                iconColor: 'text-rose-400',
+                bgColor: 'bg-rose-500/5',
+                borderColor: 'border-rose-500/20',
+                action: 'Retry after a short wait'
+            },
+            NO_PROVIDER_DATA: {
+                title: 'No Pricing Available',
+                message: 'The hotel was found but no OTA pricing data is currently available for the selected dates. This can happen if the hotel is fully booked, not listed on OTAs, or the dates are too far in the future.',
+                icon: '📊',
+                iconColor: 'text-slate-300',
+                bgColor: 'bg-slate-400/5',
+                borderColor: 'border-slate-400/10',
+                action: 'Try different check-in/check-out dates'
+            },
+            HOTEL_NOT_FOUND: {
+                title: 'Hotel Not Found',
+                message: 'No matching hotel could be found for the provided link. The listing may have been removed or the URL may be outdated.',
+                icon: '🏨',
+                iconColor: 'text-amber-400',
+                bgColor: 'bg-amber-500/5',
+                borderColor: 'border-amber-500/20',
+                action: 'Verify the hotel exists on Google Hotels'
+            },
+            CAPTCHA_DETECTED: {
+                title: 'Access Restricted',
+                message: 'The data source has temporarily restricted access. The system will automatically retry with a different approach. No action is needed.',
+                icon: '🛡️',
+                iconColor: 'text-amber-400',
+                bgColor: 'bg-amber-500/5',
+                borderColor: 'border-amber-500/20',
+                action: 'System will auto-retry'
+            },
+            GOOGLE_LOAD_FAILED: {
+                title: 'Page Load Failed',
+                message: 'The hotel page could not be loaded. This is usually a temporary network issue. Please try again.',
+                icon: '⚡',
+                iconColor: 'text-rose-400',
+                bgColor: 'bg-rose-500/5',
+                borderColor: 'border-rose-500/20',
+                action: 'Retry the check'
+            },
+            ERROR: {
+                title: 'Something Went Wrong',
+                message: 'An unexpected error occurred while processing this hotel. Please try again. If the issue persists, contact support.',
+                icon: '⚠️',
+                iconColor: 'text-rose-400',
+                bgColor: 'bg-rose-500/5',
+                borderColor: 'border-rose-500/20',
+                action: 'Retry or contact support'
+            },
+            OFFICIAL_NOT_LISTED: {
+                title: 'Official Price Not Found',
+                message: 'The official hotel website is not listed in the search results. Displaying available OTA prices for comparison.',
+                icon: 'ℹ️',
+                iconColor: 'text-sky-400',
+                bgColor: 'bg-sky-500/5',
+                borderColor: 'border-sky-500/20',
+                action: 'Showing OTA prices below'
+            }
+        };
+
+        function getStatusInfo(status) {
+            return STATUS_MESSAGES[status] || STATUS_MESSAGES['ERROR'];
+        }
+
+        // --- UI Rendering ---
+        function renderResults(data) {
+            const results = document.getElementById('resultsSection');
+            const output = document.getElementById('resultsOutput');
+            results.classList.remove('hidden');
+
+            const successStatuses = ['PARITY_OK', 'PARITY_BREACH', 'DIRECT_CHEAPER', 'OFFICIAL_NOT_LISTED'];
+
+            if (!successStatuses.includes(data.status)) {
+                const info = getStatusInfo(data.status);
+                const hotelDisplay = data.hotelName || data.entityUrl || 'Unknown Hotel';
+
+                output.innerHTML = `
+                <div id="resultHeader" class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                    <div id="paginationBar" class="${resultsHistory.length > 1 ? 'flex' : 'hidden'} items-center gap-3">
+                        <button onclick="prevPage()" id="prevBtn" class="page-btn" ${currentPageIdx === 0 ? 'disabled' : ''}>← Previous</button>
+                        <div class="text-xs font-bold text-slate-400">Hotel <span id="currentPageNum" class="text-slate-200">${currentPageIdx + 1}</span> of <span id="totalPageNum">${resultsHistory.length}</span></div>
+                        <button onclick="nextPage()" id="nextBtn" class="page-btn" ${currentPageIdx === resultsHistory.length - 1 ? 'disabled' : ''}>Next →</button>
+                    </div>
+                    <div class="${resultsHistory.length > 1 ? '' : 'w-full'} flex justify-end gap-2">
+                        <button onclick="exportResults()" class="page-btn border-emerald-500/30 text-emerald-400 flex items-center gap-1 px-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+                            Export CSV
+                        </button>
+                    </div>
+                </div>
+                <div class="col-span-full glass p-10 rounded-2xl flex flex-col items-center justify-center text-center space-y-4 ${info.borderColor} ${info.bgColor}">
+                    <div class="text-4xl mb-1">${info.icon}</div>
+                    <h3 class="header-font text-xl font-bold text-slate-200">${info.title}</h3>
+                    <p class="text-xs text-zinc-500 font-mono uppercase tracking-wider">${hotelDisplay}</p>
+                    <p class="text-sm text-slate-400 max-w-lg mx-auto leading-relaxed">${info.message}</p>
+                    <div class="mt-2 px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-[10px] text-zinc-400 uppercase tracking-wider font-semibold">
+                        💡 ${info.action}
+                    </div>
+                </div>
+                `;
+                return;
+            }
+
+            // Refresh the grid HTML (Success Case)
+            output.innerHTML = `
+                <div id="resultHeader" class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                    <div id="paginationBar" class="${resultsHistory.length > 1 ? 'flex' : 'hidden'} items-center gap-3">
+                        <button onclick="prevPage()" id="prevBtn" class="page-btn" ${currentPageIdx === 0 ? 'disabled' : ''}>← Previous</button>
+                        <div class="text-xs font-bold text-slate-400">Hotel <span id="currentPageNum" class="text-slate-200">${currentPageIdx + 1}</span> of <span id="totalPageNum">${resultsHistory.length}</span></div>
+                        <button onclick="nextPage()" id="nextBtn" class="page-btn" ${currentPageIdx === resultsHistory.length - 1 ? 'disabled' : ''}>Next →</button>
+                    </div>
+                    <div class="${resultsHistory.length > 1 ? '' : 'w-full'} flex justify-end gap-2">
+                        <button onclick="exportResults()" class="page-btn border-emerald-500/30 text-emerald-400 flex items-center gap-1 px-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+                            CSV Report
+                        </button>
+                        <button onclick="exportAsSvg()" class="page-btn border-sky-500/30 text-sky-400 flex items-center gap-1 px-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+                            SVG Card
+                        </button>
+                    </div>
+                </div>
+                <div id="parityCaptureArea" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="glass p-6 rounded-2xl flex flex-col items-center justify-center text-center space-y-3">
+                            <div class="status-badge ${data.status === 'PARITY_BREACH' ? 'status-breach' : 'status-ok'}">${data.status.replace(/_/g, ' ')}</div>
+                            <div class="header-font text-xl font-semibold text-slate-200">${data.hotelName}</div>
+                            <div class="text-xs text-zinc-500">${data.checkIn} — ${data.checkOut}</div>
+                        </div>
+                        <div class="glass p-6 rounded-2xl flex justify-between items-center">
+                            <div class="space-y-1">
+                                <p class="text-xs font-bold text-zinc-500 uppercase">Official Price</p>
+                                <p class="text-3xl font-bold text-slate-200">₹${data.officialPrice?.toLocaleString('en-IN') || 'N/A'}</p>
+                            </div>
+                            <div class="h-10 w-[1px] bg-zinc-800"></div>
+                            <div class="space-y-1 text-right">
+                                <p class="text-xs font-bold text-zinc-500 uppercase">Lowest Competitor</p>
+                                <p class="text-3xl font-bold text-zinc-300">₹${data.lowestCompetitorPrice?.toLocaleString('en-IN') || 'N/A'}</p>
+                            </div>
+                        </div>
+                        <div class="glass p-6 rounded-2xl flex flex-col justify-center space-y-1 ${data.status === 'PARITY_BREACH' ? 'bg-rose-500/5' : 'opacity-40'}">
+                            <p class="text-xs font-bold text-rose-400 uppercase">Potential Leakage</p>
+                            <p class="text-3xl font-bold text-rose-500">₹${data.difference?.toLocaleString('en-IN') || '0'}</p>
+                            <p class="text-xs text-rose-300/60 mt-1 uppercase tracking-tighter">${data.lowestCompetitorName ? 'via ' + data.lowestCompetitorName : '-'}</p>
+                        </div>
+                    </div>
+                    <div class="glass rounded-2xl overflow-hidden mt-6">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-zinc-900 border-b border-zinc-800 text-zinc-500 uppercase text-[10px] font-bold tracking-widest">
+                                <tr><th class="px-6 py-4">Booking Provider</th><th class="px-6 py-4 text-right">Rate Displayed</th><th class="px-6 py-4 text-center">Parity Check</th></tr>
+                            </thead>
+                            <tbody class="divide-y divide-zinc-800/50">
+                                ${(data.providers || []).map(p => {
+                const isOfficial = p.name.toLowerCase().includes('official');
+                let parityLabel = '';
+                if (!isOfficial && data.officialPrice) {
+                    if (p.price < data.officialPrice) parityLabel = '<span class="text-rose-400 font-bold">BREACH</span>';
+                    else if (p.price === data.officialPrice) parityLabel = '<span class="text-emerald-400">PARITY</span>';
+                    else parityLabel = '<span class="text-zinc-500">SAFE</span>';
+                }
+                return `
+                                <tr class="${isOfficial ? 'bg-slate-200/[0.03]' : ''}">
+                                    <td class="px-6 py-4 font-medium">${p.name} ${isOfficial ? '<span class="ml-2 bg-slate-200/10 text-slate-200 text-[9px] px-1.5 py-0.5 rounded">MINE</span>' : ''}</td>
+                                    <td class="px-6 py-4 text-right font-semibold">₹${p.price.toLocaleString('en-IN')}</td>
+                                    <td class="px-6 py-4 text-center text-[10px] font-bold">${parityLabel}</td>
+                                </tr>
+                            `;
+            }).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            // Scroll results into view
+            results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function downloadAuditCSV() {
+            const thead = document.getElementById('auditTableHead');
+            const tbody = document.getElementById('auditTableBody');
+            if (!tbody || tbody.rows.length === 0) {
+                alert('No audit data to download.');
+                return;
+            }
+
+            const rows = [];
+            // Header row
+            const headers = [];
+            thead.querySelectorAll('th').forEach(th => headers.push(th.textContent.trim()));
+            rows.push(headers.join(','));
+
+            // Data rows
+            tbody.querySelectorAll('tr').forEach(tr => {
+                const cells = [];
+                tr.querySelectorAll('td').forEach(td => {
+                    let text = td.textContent.trim().replace(/\s+/g, ' ');
+                    // Escape commas and quotes for CSV
+                    if (text.includes(',') || text.includes('"')) {
+                        text = '"' + text.replace(/"/g, '""') + '"';
+                    }
+                    cells.push(text);
+                });
+                rows.push(cells.join(','));
+            });
+
+            const csvContent = rows.join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `audit-report-${new Date().toISOString().split('T')[0]}.csv`;
+            link.click();
+            URL.revokeObjectURL(link.href);
+        }
+
+        async function renderAuditTable() {
+            const thead = document.getElementById('auditTableHead');
+            const tbody = document.getElementById('auditTableBody');
+
+            try {
+                const res = await fetch('/api/history?limit=100');
+                const result = await res.json();
+                const history = result.data;
+
+                if (history.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6" class="p-8 text-center text-zinc-500 uppercase tracking-widest text-[10px] font-bold">No Records Found</td></tr>';
+                    return;
+                }
+
+                // Dynamic Headers
+                thead.innerHTML = `
+                        <th class="px-4 py-4 sticky left-0 bg-black border-r border-zinc-800 z-10 text-zinc-500">Hotel / GMB Link</th>
+                        <th class="px-4 py-4 text-zinc-500">Check-In</th>
+                        <th class="px-4 py-4 text-zinc-500">Check-Out</th>
+                        <th class="px-4 py-4 text-zinc-500">Status</th>
+                        <th class="px-4 py-4 text-right text-zinc-500">Official</th>
+                        <th class="px-4 py-4 text-right text-zinc-500">Lowest OTA</th>
+                        <th class="px-4 py-4 text-zinc-500">OTA Name</th>
+                        <th class="px-4 py-4 text-center text-zinc-500">Parity Breach</th>
+                        <th class="px-4 py-4 text-zinc-500">Summary</th>
+                        `;
+
+                tbody.innerHTML = '';
+                history.forEach(data => {
+                    const row = document.createElement('tr');
+                    row.className = 'hover:bg-zinc-800/40 transition-colors';
+
+                    const isBreach = data.status === 'PARITY_BREACH';
+                    const diffText = isBreach ? `₹${data.difference?.toLocaleString('en-IN')}` : '-';
+
+                    row.innerHTML = `
+                        <td class="px-4 py-3 sticky left-0 bg-black border-r border-zinc-800 z-10">
+                            <div class="flex flex-col">
+                                <span class="text-slate-200 font-semibold">${data.hotel_name}</span>
+                                <span class="text-[9px] text-slate-500">${data.created_at}</span>
+                                <a href="https://www.google.com/travel/search?q=${encodeURIComponent(data.hotel_name)}&checkin=${data.check_in}&checkout=${data.check_out}" target="_blank" class="text-slate-500 hover:text-slate-300 transition-colors hover:underline text-[10px]">GMB Link</a>
+                            </div>
+                        </td>
+                        <td class="px-4 py-3 text-slate-400">${data.check_in}</td>
+                        <td class="px-4 py-3 text-slate-400">${data.check_out}</td>
+                        <td class="px-4 py-3">
+                            <span class="status-badge ${isBreach ? 'status-breach' : 'status-ok'}" style="font-size: 8px; padding: 1px 8px;">${data.status}</span>
+                        </td>
+                        <td class="px-4 py-3 text-right font-bold text-slate-200">₹${data.official_price?.toLocaleString('en-IN') || '-'}</td>
+                        <td class="px-4 py-3 text-right font-bold text-slate-400">₹${data.lowest_price?.toLocaleString('en-IN') || '-'}</td>
+                        <td class="px-4 py-3 text-slate-400">${data.lowest_provider || '-'}</td>
+                        <td class="px-4 py-3 text-center ${isBreach ? 'text-rose-400 font-bold' : 'text-slate-500'}">${isBreach ? 'YES' : 'NO'}</td>
+                        <td class="px-4 py-3 text-slate-400 text-[10px] italic max-w-xs truncate">${isBreach ? 'Leakage: ' + diffText : 'Safe'}</td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            } catch (err) {
+                console.error('History fetch error:', err);
+            }
+        }
+
+        window.onload = renderAuditTable;
+    </script>
+</body>
+
+</html>

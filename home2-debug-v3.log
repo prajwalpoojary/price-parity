@@ -1,0 +1,17 @@
+
+[Parity] ─────────────────────────────────────────────
+[Parity] Hotel : Home2 Suites & Service Apartments, Mumbai Airport
+[Parity] Dates : 2026-03-26 → 2026-03-29
+[Parity] URL   : https://www.google.com/travel/search?q=Home2+Suites+%26+Service+Apartments%2C+Mumbai+Airport&checkin=2026-03-26&checkout=2026-03-29&hl=en-IN&gl=in
+[Parity] On search results page. Looking for hotel card...
+[Parity] Initial search failed. Trying fallback search...
+[Parity] Could not find a matching hotel card to click.
+[Parity] Raw rows: 0
+[Parity] No provider data extracted.
+[Parity] Browser closed cleanly.
+{
+  "status": "NO_PROVIDER_DATA",
+  "hotelName": "Home2 Suites & Service Apartments, Mumbai Airport",
+  "checkIn": "2026-03-26",
+  "checkOut": "2026-03-29"
+}
