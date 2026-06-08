@@ -1,1 +1,13 @@
 .env
+
+# Cleanup
+node_modules/
+*.log
+*.db
+*.db-shm
+*.db-wal
+debug-*.json
+debug-*.png
+ngrok.log
+server.log
+glitch-debug.log
